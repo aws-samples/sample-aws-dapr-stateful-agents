@@ -1,0 +1,40 @@
+---
+# ClusterIP service for internal communication
+apiVersion: v1
+kind: Service
+metadata:
+  name: coordinator-agent
+  namespace: agents
+  labels:
+    app: coordinator-agent
+spec:
+  type: ClusterIP
+  selector:
+    app: coordinator-agent
+  ports:
+  - port: 80
+    targetPort: 8080
+    protocol: TCP
+    name: http
+
+---
+# Internal NLB for API Gateway backend
+apiVersion: v1
+kind: Service
+metadata:
+  name: coordinator-agent-lb
+  namespace: agents
+  labels:
+    app: coordinator-agent
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-type: "nlb"
+    service.beta.kubernetes.io/aws-load-balancer-cross-zone-load-balancing-enabled: "true"
+spec:
+  type: LoadBalancer
+  selector:
+    app: coordinator-agent
+  ports:
+  - port: 80
+    targetPort: 8080
+    protocol: TCP
+    name: http

@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/awslabs/automated-security-helper/refs/heads/main/automated_security_helper/schemas/AshConfig.json
+project_name: dapr-agents
+
+global_settings:
+  severity_threshold: MEDIUM
+
+  # Exclude generated/third-party dirs from scanning entirely
+  ignore_paths:
+    - path: 'node_modules/'
+      reason: 'Third-party dependencies'
+    - path: 'cdk/cdk.out/'
+      reason: 'CDK synthesized output - generated files'
+    - path: 'cdk.out/'
+      reason: 'CDK synthesized output - generated files'
+    - path: '**/cdk.out/'
+      reason: 'CDK synthesized output - generated files'
+    - path: '**/venv/'
+      reason: 'Python virtual environments'
+    - path: '**/.venv/'
+      reason: 'Python virtual environments'
+    - path: '.terraform/'
+      reason: 'Terraform provider cache'
+    - path: '*.tfstate*'
+      reason: 'Terraform state files'
+    - path: 'frontend/dist/'
+      reason: 'Build artifacts'
+
+  # Suppress specific false positives
+  suppressions:
+    # B101: assert in test files is standard pytest usage
+    - rule_id: 'B101'
+      path: 'agent/tests/*.py'
+      reason: 'assert is standard in pytest test files'
+
+    # K8s deployment placeholder image - replaced by CI/CD
+    - rule_id: 'CKV_K8S_14'
+      path: 'k8s/base/deployment.yaml'
+      reason: 'IMAGE_PLACEHOLDER replaced by CI/CD pipeline with tagged image'
+
+    - rule_id: 'CKV_K8S_43'
+      path: 'k8s/base/deployment.yaml'
+      reason: 'IMAGE_PLACEHOLDER replaced by CI/CD pipeline with digest-pinned image'
+
+    # Dapr sidecar requires SA token for K8s API access
+    - rule_id: 'CKV_K8S_38'
+      path: 'k8s/base/deployment.yaml'
+      reason: 'Dapr sidecar requires automountServiceAccountToken for K8s API communication'
+
+    - rule_id: 'CKV_K8S_40'
+      path: 'k8s/base/deployment.yaml'
+      reason: 'Running as UID 65534 (nobody), accepted high UID'
+
+    # Dapr CLI install uses official install script
+    - rule_id: 'bash.curl.security.curl-pipe-bash.curl-pipe-bash'
+      path: 'scripts/install-dapr-cli.sh'
+      reason: 'Official Dapr CLI install script from dapr.io GitHub repository'

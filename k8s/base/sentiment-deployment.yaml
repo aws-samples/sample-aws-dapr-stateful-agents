@@ -1,0 +1,114 @@
+---
+# Sentiment Agent Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sentiment-agent
+  namespace: agents
+  labels:
+    app: sentiment-agent
+    version: v1
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: sentiment-agent
+  template:
+    metadata:
+      labels:
+        app: sentiment-agent
+        version: v1
+      annotations:
+        dapr.io/enabled: "true"
+        dapr.io/app-id: "sentiment-agent"
+        dapr.io/app-port: "8080"
+        dapr.io/app-protocol: "http"
+        dapr.io/enable-api-logging: "true"
+        dapr.io/log-level: "info"
+        dapr.io/sidecar-cpu-limit: "200m"
+        dapr.io/sidecar-memory-limit: "256Mi"
+        dapr.io/sidecar-cpu-request: "100m"
+        dapr.io/sidecar-memory-request: "128Mi"
+    spec:
+      serviceAccountName: agent-sa
+      automountServiceAccountToken: true
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: agent
+        image: IMAGE_PLACEHOLDER:v1.0.0
+        imagePullPolicy: Always
+        command: ["python", "-m", "uvicorn", "src.sentiment_main:app", "--host", "0.0.0.0", "--port", "8080"]
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          runAsUser: 10001
+          capabilities:
+            drop:
+              - ALL
+        ports:
+        - containerPort: 8080
+          name: http
+          protocol: TCP
+        env:
+        - name: APP_NAME
+          value: "sentiment-agent"
+        - name: APP_PORT
+          value: "8080"
+        - name: LOG_LEVEL
+          value: "INFO"
+        - name: AWS_REGION
+          value: "us-east-1"
+        - name: BEDROCK_MODEL_ID
+          value: "anthropic.claude-3-haiku-20240307-v1:0"
+        - name: PUBSUB_NAME
+          value: "pubsub"
+        - name: PUBSUB_TOPIC
+          value: "agent-events"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+---
+# Sentiment Agent Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: sentiment-agent
+  namespace: agents
+  labels:
+    app: sentiment-agent
+spec:
+  type: ClusterIP
+  selector:
+    app: sentiment-agent
+  ports:
+  - port: 80
+    targetPort: 8080
+    protocol: TCP
+    name: http

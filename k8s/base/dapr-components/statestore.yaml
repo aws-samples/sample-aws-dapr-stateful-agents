@@ -1,0 +1,23 @@
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: statestore
+  namespace: agents
+spec:
+  type: state.aws.dynamodb
+  version: v1
+  metadata:
+  # DynamoDB table name
+  - name: table
+    value: "agent-state"
+  # AWS region
+  - name: region
+    value: "us-east-1"
+  # TTL attribute name (optional)
+  - name: ttlAttributeName
+    value: "ttl"
+  # Partition key
+  - name: partitionKey
+    value: "key"
+  # Use IRSA for authentication (no access keys needed)
+  # The service account agent-sa has the required IAM role attached

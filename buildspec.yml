@@ -1,0 +1,25 @@
+version: 0.2
+
+env:
+  variables:
+    IMAGE_NAME: "dapr-agent"
+    IMAGE_TAG: "v1.0.0"
+
+phases:
+  pre_build:
+    commands:
+      - echo Logging in to Amazon ECR...
+      - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
+      - echo Checking ECR repository...
+      - aws ecr describe-repositories --repository-names $IMAGE_NAME --region $AWS_DEFAULT_REGION || echo "Repository check failed, assuming it exists"
+      - export IMAGE_URI="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$IMAGE_NAME"
+  build:
+    commands:
+      - echo Building Docker image...
+      - docker build -t "$IMAGE_NAME:$IMAGE_TAG" agent/
+      - docker tag "$IMAGE_NAME:$IMAGE_TAG" "$IMAGE_URI:$IMAGE_TAG"
+  post_build:
+    commands:
+      - echo Pushing image to ECR...
+      - docker push "$IMAGE_URI:$IMAGE_TAG"
+      - echo "Image pushed - $IMAGE_URI:$IMAGE_TAG"

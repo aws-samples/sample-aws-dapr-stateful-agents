@@ -1,0 +1,14 @@
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: pubsub
+  namespace: agents
+spec:
+  type: pubsub.aws.snssqs
+  version: v1
+  metadata:
+  # AWS region
+  - name: region
+    value: "us-east-1"
+  # Use IRSA for authentication
+  # The service account agent-sa has the required IAM role attached
