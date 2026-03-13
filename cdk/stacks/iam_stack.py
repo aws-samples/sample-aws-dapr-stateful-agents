@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """
 IAM Stack - Policies for agent service account role
 """
@@ -26,6 +28,9 @@ class IamStack(Stack):
     ) -> None:
         super().__init__(scope, construct_id, **kwargs)
 
+        # NOTE: For production, add IAM condition keys (aws:RequestedRegion, aws:PrincipalTag)
+        # to further restrict permissions. This sample uses simplified policies for clarity.
+
         # DynamoDB
         dynamodb_table.grant_read_write_data(agent_role)
 
@@ -44,7 +49,7 @@ class IamStack(Stack):
                 "sns:ListSubscriptionsByTopic",
                 "sns:TagResource"
             ],
-            resources=[f"arn:aws:sns:{self.region}:{self.account}:*"],
+            resources=[f"arn:aws:sns:{self.region}:{self.account}:dapr-agents-*"],
         ))
 
         # SQS
@@ -61,7 +66,7 @@ class IamStack(Stack):
                 "sqs:GetQueueUrl",
                 "sqs:TagQueue"
             ],
-            resources=[f"arn:aws:sqs:{self.region}:{self.account}:*"],
+            resources=[f"arn:aws:sqs:{self.region}:{self.account}:dapr-agents-*"],
         ))
 
         # Bedrock
@@ -78,7 +83,7 @@ class IamStack(Stack):
         agent_role.add_to_principal_policy(iam.PolicyStatement(
             effect=iam.Effect.ALLOW,
             actions=["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
-            resources=[f"arn:aws:logs:{self.region}:{self.account}:log-group:/aws/eks/*"],
+            resources=[f"arn:aws:logs:{self.region}:{self.account}:log-group:/aws/eks/DaprAgentsCluster/*"],
         ))
 
         # KMS

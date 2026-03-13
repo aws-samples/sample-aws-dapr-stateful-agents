@@ -1,7 +1,9 @@
 #!/bin/bash
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 set -e
 
-echo '=== Configuring API Gateway Backend ==='
+echo '=== Configuring Amazon API Gateway Backend ==='
 
 export AWS_REGION=${AWS_REGION:-us-east-1}
 
@@ -31,6 +33,8 @@ echo "API ID: $API_ID"
 echo "Integration ID: $INTEGRATION_ID"
 
 # Update integration URI to point to NLB
+# WARNING: This sample uses HTTP between Amazon API Gateway and NLB for simplicity.
+# For production, configure TLS certificate on the NLB and use HTTPS.
 echo ''
 echo 'Updating API Gateway integration to NLB backend...'
 aws apigatewayv2 update-integration \

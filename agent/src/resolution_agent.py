@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """
 Resolution Agent - Suggests solutions and team assignment
 """
@@ -22,7 +24,12 @@ class ResolutionAgent:
         classification: ClassificationResult,
         sentiment: SentimentResult
     ) -> str:
-        """Build prompt for resolution suggestions"""
+        """Build prompt for resolution suggestions
+        
+        NOTE: This sample sends raw ticket data to Amazon Bedrock without PII filtering.
+        For production, use Amazon Bedrock Guardrails for PII redaction.
+        See: https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html
+        """
         return f"""Suggest resolution steps for this support ticket.
 
 Ticket Title: {ticket.title}

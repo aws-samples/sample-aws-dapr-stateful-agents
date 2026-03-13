@@ -1,3 +1,6 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
+# NOTE: No accessKey/secretKey needed - IRSA provides credentials via agent-sa service account
 apiVersion: dapr.io/v1alpha1
 kind: Component
 metadata:

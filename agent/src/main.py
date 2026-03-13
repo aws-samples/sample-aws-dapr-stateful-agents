@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """
 FastAPI Server - Main entry point for agent application
 """
@@ -150,7 +152,7 @@ async def submit_ticket_async(ticket: Ticket):
     Use GET /tickets/{ticket_id} to check the status.
     """
     try:
-        logger.info(f'Received async ticket from {ticket.customer_email}')
+        logger.info(f'Received async ticket from customer_id={ticket.customer_id}')
         
         # Generate ticket ID if not provided
         if not ticket.ticket_id:
@@ -192,7 +194,7 @@ async def submit_ticket(ticket: Ticket):
     Returns complete analysis with priority and customer context.
     """
     try:
-        logger.info(f'Received ticket from {ticket.customer_email}')
+        logger.info(f'Received ticket from customer_id={ticket.customer_id}')
         
         # Process ticket through coordinator
         analysis = await coordinator.process_ticket(ticket)

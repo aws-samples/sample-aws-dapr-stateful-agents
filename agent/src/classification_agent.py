@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """
 Classification Agent - Categorizes support tickets
 """
@@ -18,7 +20,12 @@ class ClassificationAgent:
         self.agent_name = 'classification-agent'
     
     def _build_classification_prompt(self, ticket: Ticket) -> str:
-        """Build prompt for ticket classification"""
+        """Build prompt for ticket classification
+        
+        NOTE: This sample sends raw ticket data to Amazon Bedrock without PII filtering.
+        For production, use Amazon Bedrock Guardrails for PII redaction.
+        See: https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html
+        """
         return f"""Classify this support ticket into one of these categories:
 
 Categories:

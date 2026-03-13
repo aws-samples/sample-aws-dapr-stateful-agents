@@ -1,4 +1,9 @@
 #!/bin/bash
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
+#
+# DISCLAIMER: This script destroys AWS resources. Data loss may occur.
+# You are responsible for ensuring backups exist before running this script.
 set -e
 
 echo '=========================================='

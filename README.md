@@ -1,10 +1,18 @@
 # Dapr Stateful AI Agents on AWS
 
+> ⚠️ **Important Disclaimer**
+>
+> **This is a reference implementation for demonstration purposes only.**
+>
+> This sample showcases Dapr capabilities on AWS EKS (service invocation, actors, pub/sub, state management, resiliency). Security components (AWS WAF, KMS, Amazon Cognito, encryption) are implemented at a baseline level for demonstration. **This sample is NOT production-security-ready.**
+>
+> For production deployments, you must conduct a thorough security review, implement Amazon Bedrock Guardrails for PII protection, enable encryption in transit (TLS/mTLS) for all communications, restrict IAM permissions to least privilege, and apply your organization's security standards.
+
 A reference implementation of a Python-based stateful multi-agent AI system on Amazon EKS, orchestrated with Amazon Bedrock. Customer support ticket analysis is used as the example use case — the primary goal is to demonstrate how to build stateful multi-agent systems using Dapr and its features (pub/sub, service invocation, state management, actors, etc.).
 
 ## Overview
 
-Dapr abstracts infrastructure complexity so agents focus purely on business logic — state persistence, service discovery, and resilient communication are all handled by Dapr. The AWS backend provides the managed services: EKS for orchestration, DynamoDB for state, SNS/SQS for messaging, and Bedrock for LLM inference.
+Dapr abstracts infrastructure complexity so agents focus purely on business logic — state persistence, service discovery, and resilient communication are all handled by Dapr. The AWS backend provides the managed services: EKS for orchestration, DynamoDB for state, SNS/SQS for messaging, and Amazon Bedrock for LLM inference.
 
 This pattern is applicable to any multi-agent system requiring reliable state management, event-driven coordination, and inter-agent communication across pod restarts and failures.
 
@@ -20,9 +28,9 @@ This pattern is applicable to any multi-agent system requiring reliable state ma
 
 ## Architecture
 
-![Architecture](docs/architecture.jpg)
+![Architecture](docs/architecture.png)
 
-> Note: Steps 6-8 are the sync path (Dapr service invocation). Steps 10-12 are the async path (Dapr pub/sub). Both paths end at step 9 (DynamoDB state persistence). Step 13 (Bedrock) applies to both paths.
+> Note: Steps 6-8 are the sync path (Dapr service invocation). Steps 10-12 are the async path (Dapr pub/sub). Both paths end at step 9 (DynamoDB state persistence). Step 13 (Amazon Bedrock) applies to both paths.
 
 ### Event Flow
 
@@ -56,11 +64,11 @@ Client → Coordinator
 - Client authenticates with Amazon Cognito using OAuth 2.0 `client_credentials` flow
 - Cognito returns a JWT access token (valid 1 hour) with scope `agents/tickets`
 
-**Step 2: WAF**
+**Step 2: AWS WAF**
 - Request passes through AWS WAF — rate limiting (1000 req/IP) and AWS managed rules (SQLi, XSS, common threats)
 
-**Step 3: API Gateway**
-- API Gateway validates the JWT via Cognito authorizer
+**Step 3: Amazon API Gateway**
+- Amazon API Gateway validates the JWT via Amazon Cognito authorizer
 - Verifies token signature, expiration, audience, and issuer
 - Invalid/missing token returns 401 Unauthorized
 
@@ -132,10 +140,38 @@ Client → Coordinator
 - ✅ IRSA (IAM Roles for Service Accounts) for pod-level AWS permissions
 
 **Not implemented (enhance for production):**
-- Amazon Bedrock Guardrails (content filtering, PII redaction)
-- Advanced Cognito features (MFA, user pools for end-user auth)
-- X-Ray distributed tracing
-- HPA auto-scaling for agent pods
+- Amazon Bedrock Guardrails (content filtering, PII redaction) — [Implementation Guide](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html)
+- Advanced Amazon Cognito features (MFA, user pools) — [Developer Guide](https://docs.aws.amazon.com/cognito/latest/developerguide/)
+- AWS X-Ray distributed tracing — [Developer Guide](https://docs.aws.amazon.com/xray/latest/devguide/)
+- Horizontal Pod Autoscaler — [Kubernetes HPA Guide](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/)
+
+### Amazon Bedrock Security Considerations
+
+This sample sends ticket data directly to Amazon Bedrock without PII filtering. For production:
+- Implement Amazon Bedrock Guardrails for PII redaction and content filtering
+- Add input validation and prompt size limits
+- Implement output filtering for content safety
+- Review AI outputs for potential bias in classification and priority assignment
+
+See: https://docs.aws.amazon.com/bedrock/latest/userguide/security.html
+
+### Encryption Notes
+
+This sample uses baseline encryption settings for demonstration:
+- Amazon API Gateway to NLB: HTTP (use HTTPS with TLS certificates for production)
+- Dapr sidecar: HTTP localhost (enable Dapr mTLS for production)
+- SQS: SQS-managed encryption (use KMS CMK in separate stack for production)
+- DynamoDB: AWS-managed encryption (use CMK for stricter compliance)
+
+### AWS WAF Integration
+
+The AWS WAF WebACL is created but not attached to the HTTP API Gateway (HTTP APIs don't support direct WAF association). For production, either use REST API with direct WAF attachment, or place Amazon CloudFront in front and attach AWS WAF there.
+
+### Shared Responsibility Model
+
+This sample demonstrates security controls within the customer's responsibility under the AWS Shared Responsibility Model. AWS manages security OF the cloud (infrastructure), while customers manage security IN the cloud (configuration, data, access management).
+
+See: https://aws.amazon.com/compliance/shared-responsibility-model/
 
 ## Quick Start
 
@@ -145,7 +181,7 @@ Client → Coordinator
 - Python 3.13+
 - Node.js 18+ (for AWS CDK)
 - kubectl
-- Amazon Bedrock model access (request via AWS Console → Bedrock → Model access)
+- Amazon Bedrock model access (request via AWS Console → Amazon Bedrock → Model access)
 
 ### Deploy
 
@@ -156,7 +192,7 @@ cd sample-aws-dapr-stateful-agents
 ./scripts/deploy-all.sh
 ```
 
-Deploys everything: EKS, DynamoDB, SNS/SQS, Cognito, API Gateway, WAF, Dapr, and all 4 agents.
+Deploys everything: EKS, DynamoDB, SNS/SQS, Amazon Cognito, Amazon API Gateway, AWS WAF, Dapr, and all 4 agents.
 **Estimated time:** 20-30 minutes
 
 ### Test
@@ -326,9 +362,9 @@ kubectl get components -n agents
 │       ├── eks_stack.py               # VPC and EKS cluster
 │       ├── dynamodb_stack.py          # DynamoDB tables
 │       ├── sns_sqs_stack.py           # SNS/SQS pub/sub
-│       ├── cognito_stack.py           # Cognito User Pool
-│       ├── apigw_stack.py             # API Gateway
-│       ├── waf_stack.py               # WAF
+│       ├── cognito_stack.py           # Amazon Cognito User Pool
+│       ├── apigw_stack.py             # Amazon API Gateway
+│       ├── waf_stack.py               # AWS WAF
 │       └── iam_stack.py               # IAM roles
 ├── k8s/base/               # Kubernetes manifests
 │   ├── deployment.yaml                # Coordinator deployment

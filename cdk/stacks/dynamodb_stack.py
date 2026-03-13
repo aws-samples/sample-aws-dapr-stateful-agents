@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """
 DynamoDB Stack - State tables for agent state and conversation history
 """
@@ -15,6 +17,8 @@ class DynamoDBStack(Stack):
     def __init__(self, scope: Construct, construct_id: str, **kwargs) -> None:
         super().__init__(scope, construct_id, **kwargs)
 
+        # NOTE: Using AWS_MANAGED encryption for simplicity.
+        # For production with stricter compliance, use CUSTOMER_MANAGED with KMS key.
         self.state_table = dynamodb.Table(
             self, "AgentStateTable",
             table_name="agent-state",

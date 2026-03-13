@@ -1,5 +1,7 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """
-Bedrock Client - Direct boto3 integration for Claude models
+Amazon Bedrock Client - Direct boto3 integration for Claude models
 """
 import json
 import logging

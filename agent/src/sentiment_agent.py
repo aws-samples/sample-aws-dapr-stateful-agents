@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """
 Sentiment Agent - Analyzes customer emotion and urgency
 """
@@ -17,7 +19,12 @@ class SentimentAgent:
         self.agent_name = 'sentiment-agent'
     
     def _build_sentiment_prompt(self, ticket: Ticket) -> str:
-        """Build prompt for sentiment analysis"""
+        """Build prompt for sentiment analysis
+        
+        NOTE: This sample sends raw ticket data to Amazon Bedrock without PII filtering.
+        For production, use Amazon Bedrock Guardrails for PII redaction.
+        See: https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html
+        """
         return f"""Analyze the customer emotion and urgency in this support ticket.
 
 Emotions: angry, frustrated, neutral, satisfied, happy

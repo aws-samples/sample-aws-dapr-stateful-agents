@@ -1,4 +1,10 @@
 #!/bin/bash
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
+#
+# DISCLAIMER: This script creates AWS resources that will incur charges.
+# You are responsible for all AWS costs associated with running this sample.
+# Review the resources being created before proceeding.
 set -e
 
 echo '=========================================='

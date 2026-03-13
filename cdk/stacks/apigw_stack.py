@@ -1,5 +1,7 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """
-API Gateway Stack - HTTP API with Cognito JWT authorizer and WAF
+Amazon API Gateway Stack - HTTP API with Amazon Cognito JWT authorizer and AWS WAF
 Backend NLB URL is configured post-deploy via scripts/configure-apigw.sh
 """
 from aws_cdk import (
@@ -28,12 +30,14 @@ class ApiGatewayStack(Stack):
         backend_url = nlb_url or "http://example.com"
 
         # HTTP API
+        # NOTE: Access logging not configured for sample simplicity. Enable for production.
         self.http_api = apigwv2.CfnApi(
             self, "AgentHttpApi",
             name="dapr-agents-api",
             protocol_type="HTTP",
             cors_configuration=apigwv2.CfnApi.CorsProperty(
                 allow_methods=["GET", "POST", "OPTIONS"],
+                # NOTE: allow_origins=["*"] for sample simplicity. Restrict for production.
                 allow_origins=["*"],
                 allow_headers=["Authorization", "Content-Type"],
             ),

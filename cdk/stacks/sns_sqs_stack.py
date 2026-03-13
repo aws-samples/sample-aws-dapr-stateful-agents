@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """
 SNS/SQS Stack - Pub/Sub messaging for agent events
 """
@@ -35,6 +37,8 @@ class SnsSqsStack(Stack):
             master_key=self.encryption_key,
         )
 
+        # NOTE: Using SQS_MANAGED encryption to avoid circular dependency with SNS subscription.
+        # For production with KMS CMK, create the KMS key in a separate stack.
         self.dlq = sqs.Queue(
             self, "AgentEventsDLQ",
             queue_name="agent-events-dlq",

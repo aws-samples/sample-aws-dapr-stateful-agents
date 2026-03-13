@@ -1,5 +1,7 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """
-WAF Stack - Web Application Firewall for API protection
+AWS WAF Stack - Web Application Firewall for API protection
 """
 from aws_cdk import (
     Stack,

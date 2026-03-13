@@ -1,5 +1,12 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """
 Dapr Client - HTTP client for Dapr sidecar communication
+
+NOTE: Dapr sidecar communication uses HTTP on localhost (contained risk).
+For production, enable Dapr mTLS for inter-service communication:
+Add annotation: dapr.io/enable-mtls: "true" to all deployments
+See: https://docs.dapr.io/operations/security/mtls/
 """
 import json
 import logging

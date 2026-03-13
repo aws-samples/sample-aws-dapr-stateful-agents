@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -15,5 +17,79 @@ spec:
     - ports:
         - port: 8080
           protocol: TCP
+  # NOTE: Egress unrestricted for sample simplicity. For production, restrict to:
+  # - Dapr sidecar (localhost:3500)
+  # - AWS service endpoints (dynamodb, sns, sqs, bedrock)
+  # - DNS (kube-dns)
+  egress:
+    - {}
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: classification-agent-netpol
+  namespace: agents
+spec:
+  podSelector:
+    matchLabels:
+      app: classification-agent
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - ports:
+        - port: 8080
+          protocol: TCP
+  # NOTE: Egress unrestricted for sample simplicity. For production, restrict to:
+  # - Dapr sidecar (localhost:3500)
+  # - AWS service endpoints (dynamodb, sns, sqs, bedrock)
+  # - DNS (kube-dns)
+  egress:
+    - {}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: sentiment-agent-netpol
+  namespace: agents
+spec:
+  podSelector:
+    matchLabels:
+      app: sentiment-agent
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - ports:
+        - port: 8080
+          protocol: TCP
+  # NOTE: Egress unrestricted for sample simplicity. For production, restrict to:
+  # - Dapr sidecar (localhost:3500)
+  # - AWS service endpoints (dynamodb, sns, sqs, bedrock)
+  # - DNS (kube-dns)
+  egress:
+    - {}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: resolution-agent-netpol
+  namespace: agents
+spec:
+  podSelector:
+    matchLabels:
+      app: resolution-agent
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - ports:
+        - port: 8080
+          protocol: TCP
+  # NOTE: Egress unrestricted for sample simplicity. For production, restrict to:
+  # - Dapr sidecar (localhost:3500)
+  # - AWS service endpoints (dynamodb, sns, sqs, bedrock)
+  # - DNS (kube-dns)
   egress:
     - {}

@@ -1,5 +1,7 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 """
-Cognito Stack - User Pool for API authentication
+Amazon Cognito Stack - User Pool for API authentication
 """
 from aws_cdk import (
     Stack,

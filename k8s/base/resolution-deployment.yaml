@@ -1,3 +1,5 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
 ---
 # Resolution Agent Deployment
 apiVersion: apps/v1
@@ -41,6 +43,8 @@ spec:
           type: RuntimeDefault
       containers:
       - name: agent
+        # NOTE: For production, use image digest instead of tag: image@sha256:...
+        # NOTE: automountServiceAccountToken is required for IRSA and Dapr sidecar
         image: IMAGE_PLACEHOLDER:v1.0.0
         imagePullPolicy: Always
         command: ["python", "-m", "uvicorn", "src.resolution_main:app", "--host", "0.0.0.0", "--port", "8080"]
