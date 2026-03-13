@@ -38,6 +38,7 @@ class IamStack(Stack):
         sns_topic.grant_publish(agent_role)
         
         # SNS - Additional permissions for Dapr pub/sub (topic creation and management)
+        # Dapr creates topics dynamically for pub/sub (e.g., resolution-ready, classification-ready)
         agent_role.add_to_principal_policy(iam.PolicyStatement(
             effect=iam.Effect.ALLOW,
             actions=[
@@ -47,9 +48,16 @@ class IamStack(Stack):
                 "sns:Subscribe",
                 "sns:Unsubscribe",
                 "sns:ListSubscriptionsByTopic",
-                "sns:TagResource"
+                "sns:TagResource",
+                "sns:Publish",
             ],
-            resources=[f"arn:aws:sns:{self.region}:{self.account}:dapr-agents-*"],
+            resources=[
+                f"arn:aws:sns:{self.region}:{self.account}:dapr-agents-*",
+                f"arn:aws:sns:{self.region}:{self.account}:resolution-ready",
+                f"arn:aws:sns:{self.region}:{self.account}:classification-ready",
+                f"arn:aws:sns:{self.region}:{self.account}:sentiment-ready",
+                f"arn:aws:sns:{self.region}:{self.account}:ticket-submitted",
+            ],
         ))
 
         # SQS
@@ -57,6 +65,7 @@ class IamStack(Stack):
         sqs_queue.grant_consume_messages(agent_role)
         
         # SQS - Additional permissions for Dapr pub/sub (queue creation and management)
+        # Dapr creates SQS queues named after app-id (e.g., coordinator-agent, classification-agent)
         agent_role.add_to_principal_policy(iam.PolicyStatement(
             effect=iam.Effect.ALLOW,
             actions=[
@@ -64,9 +73,16 @@ class IamStack(Stack):
                 "sqs:GetQueueAttributes",
                 "sqs:SetQueueAttributes",
                 "sqs:GetQueueUrl",
-                "sqs:TagQueue"
+                "sqs:TagQueue",
+                "sqs:ReceiveMessage",
+                "sqs:DeleteMessage",
             ],
-            resources=[f"arn:aws:sqs:{self.region}:{self.account}:dapr-agents-*"],
+            resources=[
+                f"arn:aws:sqs:{self.region}:{self.account}:dapr-agents-*",
+                f"arn:aws:sqs:{self.region}:{self.account}:*-agent*",
+                f"arn:aws:sqs:{self.region}:{self.account}:*-ready*",
+                f"arn:aws:sqs:{self.region}:{self.account}:*-submitted*",
+            ],
         ))
 
         # Bedrock
