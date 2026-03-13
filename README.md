@@ -400,11 +400,6 @@ kubectl get components -n agents
 | Event-driven coordination | Dapr Pub/Sub | SNS/SQS |
 | Stateful actor instances | Dapr Actor Model | DynamoDB |
 
-## Documentation
-
-- **[DEPLOYMENT_ISSUES.md](docs/DEPLOYMENT_ISSUES.md)** - Known deployment issues and solutions
-- **[apg-pattern-draft.md](docs/apg-pattern-draft.md)** - Architecture pattern documentation
-
 ## License
 
 MIT License
